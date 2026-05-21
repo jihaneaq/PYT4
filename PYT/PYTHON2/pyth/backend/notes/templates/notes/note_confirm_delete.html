@@ -1,0 +1,15 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Confirmer la suppression{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1>Supprimer la note</h1>
+    <p>Voulez-vous vraiment supprimer la note « {{ object.title }} » ? Cette action est irréversible.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Supprimer</button>
+        <a class="btn btn-secondary" href="{% url 'note_detail' object.pk %}">Annuler</a>
+    </form>
+</div>
+{% endblock %}

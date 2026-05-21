@@ -1,0 +1,12 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="container my-4">
+    <h2>Supprimer le dossier</h2>
+    <p>Êtes-vous sûr de vouloir supprimer le dossier "{{ object.name }}" ?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Supprimer</button>
+        <a href="{% url 'folder_list' %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}

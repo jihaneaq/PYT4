@@ -1,0 +1,43 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h1>Tableau de bord de {{ user.username }}</h1>
+    
+    <!-- Statistiques (Inspiré du style grid de l'Atelier 5) -->
+    <div class="row my-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white p-3">
+                <h3>{{ total_notes }}</h3>
+                <p>Mes Notes</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white p-3">
+                <h3>{{ shared_with_me }}</h3>
+                <p>Notes Partagées</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des notes récentes -->
+    <h3>Activités récentes</h3>
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Dernière modification</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for note in notes %}
+            <tr>
+                <td>{{ note.title }}</td>
+                <td>{{ note.updated_at|date:"d/m/Y H:i" }}</td>
+                <td><a href="{% url 'note_detail' note.id %}" class="btn btn-sm btn-outline-dark">Voir</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

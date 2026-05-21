@@ -1,0 +1,162 @@
+{% extends 'base/base.html' %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div>
+            <h1>{{ note.title }}</h1>
+            <p class="text-muted">Mis à jour le {{ note.updated_at|date:"d/m/Y H:i" }}</p>
+        </div>
+        <div>
+            {% if can_edit %}
+                <a class="btn btn-outline-primary me-2" href="{% url 'note_edit' note.pk %}">Éditer</a>
+            {% endif %}
+            {% if is_author %}
+                <a class="btn btn-outline-danger me-2" href="{% url 'note_delete' note.pk %}">Supprimer</a>
+            {% endif %}
+            <a class="btn btn-outline-secondary" href="{% url 'note_list' %}">Retour</a>
+        </div>
+    </div>
+    <div class="card mb-4">
+        <div class="card-body">
+            <p>{{ note.content|linebreaks }}</p>
+        </div>
+    </div>
+    <div class="card mb-4">
+        <div class="card-header">Historique des versions</div>
+        <div class="card-body">
+            {% if note.versions.exists %}
+                <ul class="list-group">
+                    {% for v in note.versions.all|dictsortreversed:"created_at" %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">{{ v.created_at|date:"d/m/Y H:i" }}</small>
+                                <div class="mt-1">{{ v.content|truncatechars:200 }}</div>
+                            </div>
+                            <div class="ms-3">
+                                <form method="post" action="{% url 'note_restore' note.pk %}" onsubmit="return confirm('Restaurer cette version ?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="version_id" value="{{ v.id }}">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Restaurer</button>
+                                </form>
+                                <a class="btn btn-sm btn-outline-secondary mt-2" href="{% url 'note_compare' note.pk %}?v={{ v.id }}">Comparer</a>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% if can_edit %}
+                    <div class="mt-3">
+                        <form method="post" action="{% url 'note_undo_restore' note.pk %}" onsubmit="return confirm('Annuler la dernière restauration ?');">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-warning">Annuler dernière restauration</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div>Aucune version disponible.</div>
+            {% endif %}
+        </div>
+    </div>
+    {% if note.tags.exists %}
+    <div class="mb-4">
+        <h5>Tags</h5>
+        <ul class="list-inline">
+            {% for tag in note.tags.all %}
+                <li class="list-inline-item badge bg-secondary">{{ tag.name }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    <div class="card mb-4">
+        <div class="card-header">Commentaires</div>
+        <div class="card-body">
+            {% if comments %}
+                <ul class="list-group mb-3">
+                    {% for comment in comments %}
+                        <li class="list-group-item">
+                            <div class="fw-bold">{{ comment.author.username }}</div>
+                            <div class="text-muted small mb-2">{{ comment.created_at|date:"d/m/Y H:i" }}</div>
+                            <p class="mb-0">{{ comment.text|linebreaks }}</p>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">Aucun commentaire pour l'instant.</p>
+            {% endif %}
+
+            {% if can_comment %}
+                <form method="post" action="{% url 'add_comment' note.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="comment_text" class="form-label">Ajouter un commentaire</label>
+                        <textarea id="comment_text" name="text" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Publier</button>
+                </form>
+            {% else %}
+                <div class="alert alert-secondary mb-0">Vous n'avez pas l'autorisation de commenter cette note.</div>
+            {% endif %}
+        </div>
+    </div>
+    {% if user == note.author %}
+    <div class="card mb-4">
+        <div class="card-header">Partager cette note</div>
+        <div class="card-body">
+            <form method="post" action="{% url 'note_share' note.pk %}">
+                {% csrf_token %}
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <input type="text" name="username" class="form-control" placeholder="Nom d'utilisateur">
+                    </div>
+                    <div class="col-auto">
+                        <select name="permission" class="form-select">
+                            <option value="view">Lecture</option>
+                            <option value="comment">Commentaire</option>
+                            <option value="edit">Édition</option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-primary" type="submit">Partager</button>
+                    </div>
+                </div>
+            </form>
+
+            {% if note.shares.exists %}
+            <hr>
+            <h6>Collaborateurs</h6>
+            <ul class="list-unstyled">
+                {% for s in note.shares.all %}
+                    <li class="d-flex align-items-center justify-content-between">
+                        <div>
+                            {{ s.user.username }} — {{ s.get_permission_display }} (partagé le {{ s.created_at|date:"d/m/Y" }})
+                        </div>
+                        <div class="d-flex g-2">
+                            <form method="post" action="{% url 'note_share' note.pk %}" class="me-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="username" value="{{ s.user.username }}">
+                                <input type="hidden" name="action" value="share">
+                                <select name="permission" class="form-select form-select-sm d-inline-block" style="width:auto; display:inline-block">
+                                    <option value="view" {% if s.permission == 'view' %}selected{% endif %}>Lecture</option>
+                                    <option value="comment" {% if s.permission == 'comment' %}selected{% endif %}>Commentaire</option>
+                                    <option value="edit" {% if s.permission == 'edit' %}selected{% endif %}>Édition</option>
+                                </select>
+                                <button class="btn btn-sm btn-secondary ms-2" type="submit">Mettre à jour</button>
+                            </form>
+                            <form method="post" action="{% url 'note_share' note.pk %}" onsubmit="return confirm('Supprimer ce collaborateur ?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="username" value="{{ s.user.username }}">
+                                <input type="hidden" name="action" value="remove">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">Retirer</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

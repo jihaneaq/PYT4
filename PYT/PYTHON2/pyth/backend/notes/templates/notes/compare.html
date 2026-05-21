@@ -1,0 +1,33 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Comparer les versions{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1>Comparaison des versions</h1>
+    <div class="row g-4 mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">Version actuelle</div>
+                <div class="card-body">
+                    <p>{{ note.content|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header">Ancienne version</div>
+                <div class="card-body">
+                    {% if old_version %}
+                        <p>{{ old_version.content|linebreaks }}</p>
+                        <p class="text-muted">Version créée le {{ old_version.created_at|date:"d/m/Y H:i" }}</p>
+                    {% else %}
+                        <p>Aucune version ancienne sélectionnée.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <a class="btn btn-link mt-4" href="{% url 'note_detail' note.pk %}">Retour à la note</a>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - NotesCollab{% endblock %}
+
+{% block content %}
+<!-- Section Hero (Entête avec image de fond) -->
+<header class="hero-section text-white text-center d-flex align-items-center" 
+        style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static 'base/images/hero_bg.jpg' %}') center/cover; min-height: 80vh;">
+    <div class="container">
+        <h1 class="display-2 fw-bold mb-4">Collaborez sans limites.</h1>
+        <p class="lead fs-3 mb-5">La plateforme intelligente pour créer, organiser et partager vos idées en temps réel.</p>
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            {% if user.is_authenticated %}
+                <a href="{% url 'note_list' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold">Aller au Dashboard</a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="btn btn-primary btn-lg px-5 py-3 rounded-pill fw-bold">Commencer gratuitement</a>
+                <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-5 py-3 rounded-pill fw-bold">Se connecter</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<!-- Section Fonctionnalités (Features) -->
+<section class="py-5 bg-light">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold h1">Pourquoi choisir NotesCollab ?</h2>
+            <p class="text-muted fs-5">Tout ce dont vous avez besoin pour vos projets académiques et professionnels[cite: 1].</p>
+        </div>
+        <div class="row g-4 text-center">
+            <!-- Collaboration -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm p-4">
+                    <div class="mb-3 text-primary">
+                        <i class="fas fa-users fa-3x"></i>
+                    </div>
+                    <h3 class="h4 fw-bold">Collaboration</h3>
+                    <p class="text-muted">Partagez vos notes avec vos collègues et travaillez ensemble sur le même document.</p>
+                </div>
+            </div>
+            <!-- Versionnement -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm p-4">
+                    <div class="mb-3 text-success">
+                        <i class="fas fa-history fa-3x"></i>
+                    </div>
+                    <h3 class="h4 fw-bold">Historique</h3>
+                    <p class="text-muted">Ne perdez jamais rien. Accédez à toutes les versions précédentes de vos notes en un clic[cite: 1].</p>
+                </div>
+            </div>
+            <!-- Tags & Organisation -->
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm p-4">
+                    <div class="mb-3 text-warning">
+                        <i class="fas fa-tags fa-3x"></i>
+                    </div>
+                    <h3 class="h4 fw-bold">Organisation</h3>
+                    <p class="text-muted">Utilisez des tags pour classer vos notes et les retrouver instantanément[cite: 1, 5].</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Section Appel à l'action final -->
+<section class="py-5 text-center">
+    <div class="container py-5 border-top">
+        <h2 class="fw-bold mb-4">Prêt à booster votre productivité ?</h2>
+        <a href="{% url 'note_list' %}" class="btn btn-dark btn-lg px-5 py-3 rounded-pill">Parcourir les notes publiques</a>
+    </div>
+</section>
+
+<style>
+    /* Effet de survol sur les cartes */
+    .card {
+        transition: transform 0.3s ease, shadow 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.175)!important;
+    }
+    
+    /* Animation du bouton Hero */
+    .btn-primary {
+        transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+        transform: scale(1.05);
+    }
+</style>
+{% endblock %}

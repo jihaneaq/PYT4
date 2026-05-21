@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Notes Collaboratives{% endblock %}</title>
+    
+    
+    <link rel="stylesheet" href="{% static 'base/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'base/fontawesome/css/all.min.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Navbar (Version mise à jour) -->
+    <nav class="navbar navbar-expand-lg bg-light" data-bs-theme="light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'home' %}">📝 NotesCollab</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor03" aria-controls="navbarColor03" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarColor03">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'note_list' %}active{% endif %}" href="{% url 'note_list' %}">Mes notes</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}" href="#" id="navbarCategory" role="button" data-bs-toggle="dropdown" aria-expanded="false">Catégories</a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarCategory">
+                            {% if user.is_authenticated %}
+                                {% for c in request.user.category_set.all|slice:":8" %}
+                                    <li><a class="dropdown-item" href="{% url 'note_list' %}?category={{ c.id }}">{{ c.name }}</a></li>
+                                {% empty %}
+                                    <li><span class="dropdown-item-text">Aucune catégorie</span></li>
+                                {% endfor %}
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'category_list' %}">Gérer les catégories</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {% if request.resolver_match.url_name == 'folder_list' %}active{% endif %}" href="#" id="navbarFolder" role="button" data-bs-toggle="dropdown" aria-expanded="false">Dossiers</a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarFolder">
+                            {% if user.is_authenticated %}
+                                {% for f in request.user.folder_set.all|slice:":8" %}
+                                    <li><a class="dropdown-item" href="{% url 'note_list' %}?folder={{ f.id }}">{{ f.name }}</a></li>
+                                {% empty %}
+                                    <li><span class="dropdown-item-text">Aucun dossier</span></li>
+                                {% endfor %}
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'folder_list' %}">Gérer les dossiers</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'note_create' %}">
+                            <i class="fa-solid fa-pen"></i> Nouvelle note
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Liens d'authentification -->
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'profile_edit' %}">Bonjour, {{ user.username }}</a>
+                        </li>
+                        <li class="nav-item">
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="nav-link btn btn-link p-0" style="text-decoration:none;"> 
+                                    <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+                                </button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Connexion</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'signup' %}">Inscription</a>
+                        </li>
+                    {% endif %}
+                </ul>
+
+                <!-- Barre de recherche vers Mes notes -->
+                <form class="d-flex ms-lg-3" action="{% url 'note_list' %}" method="get">
+                    <input class="form-control me-sm-2" type="search" name="q" placeholder="Rechercher..." value="{{ request.GET.q }}">
+                    <button class="btn btn-secondary my-2 my-sm-0" type="submit">Chercher</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+   
+    <main class="container mt-4">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+   
+    <script src="{% static 'base/js/bootstrap.bundle.min.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

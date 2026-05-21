@@ -1,0 +1,22 @@
+{% extends 'base/base.html' %}
+
+{% block title %}Ajouter un commentaire{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="card">
+        <div class="card-header">Ajouter un commentaire</div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ form.text.label_tag }}
+                    {{ form.text }}
+                </div>
+                <button type="submit" class="btn btn-primary">Publier</button>
+                <a href="{% url 'note_detail' pk=note_pk %}" class="btn btn-secondary ms-2">Retour à la note</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
